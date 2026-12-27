@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT ენა ქართულად</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffe3dc;--ink:#1a1817;--teal:#0d7680;--cl:#990f3d;--card:#fff6f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans Georgian",sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 18px 32px;min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:clamp(40px,9vw,64px);font-weight:900;line-height:1.05;margin:0}
+h1 span{color:var(--teal)}
+.sub{font-size:19px;margin:12px 0 28px}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;min-height:48px}
+.go{background:var(--teal);color:#fff;font-weight:700;font-size:20px;padding:12px 28px}
+.go:focus-visible,.opt:focus-visible{outline:3px solid var(--cl);outline-offset:2px}
+.bar{height:8px;background:rgba(26,24,23,.12);border-radius:4px;margin-bottom:22px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:15px;opacity:.75;margin-bottom:8px}
+.q{background:var(--card);border-radius:8px;padding:26px 22px}
+.ask{font-size:17px;opacity:.8;margin:0 0 6px}
+.word{font-size:clamp(34px,8vw,48px);font-weight:900;color:var(--cl);margin:0 0 20px;line-height:1.15}
+.opts{display:grid;gap:10px}
+.opt{background:#fff;border:2px solid rgba(26,24,23,.15);text-align:start;padding:10px 16px;font-size:20px;font-weight:700}
+.opt.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.no{background:var(--cl);border-color:var(--cl);color:#fff}
+.exp{margin:18px 0 0;font-size:16px;display:none}
+.exp.on{display:block}
+.next{margin-top:18px;display:none}
+.res h2{font-size:clamp(30px,7vw,44px);margin:0 0 6px;line-height:1.1}
+.score{font-size:64px;font-weight:900;color:var(--teal);line-height:1}
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:18px}
+td{padding:8px 4px;border-top:1px solid rgba(26,24,23,.15)}
+td:first-child{color:var(--cl);text-decoration:line-through}
+td:last-child{color:var(--teal);font-weight:700}
+.rule{background:var(--ink);color:#fff;border-radius:8px;padding:18px 20px;font-weight:700;font-size:19px}
+footer{margin-top:auto;padding-top:28px;font-size:14px;opacity:.75}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>IT ენა <span>ქართულად</span></h1>
+<p class="sub">„არ თქვა ასე — თქვი ასე“: ამოიცანი კომპიუტერული ჟარგონის ქართული შესატყვისი. 10 კითხვა.</p>
+<div><button class="go" id="start">დაწყება</button></div>
+<footer>ავტორი: ივა რამიშვილი, ჯგუფი 1.11 · წყარო: თ. ლომთაძე, „ქართული ენის ლექსიკოლოგიის საკითხები“, 2014, გვ. 155–158</footer>
+</main>
+<script>
+{
+const pairs=[["სეივი","შენახვა"],["კლიკი","დაწკაპუნება"],["დაუნლოდი","ჩამოტვირთვა"],["აფლოუდი","ატვირთვა"],["აფდეითი","განახლება"],["სეთინგები","პარამეტრები"],["დილითი","წაშლა"],["შეარი","გაზიარება"]];
+const extra=[
+ {w:"სერვერი",ask:"ეს ნასესხობა გამართლებულია?",o:["კი","არა"],a:"კი",e:"გამართლებულია: სერვერის ცნებას ქართულში ადრე სახელი არ ჰქონდა, ამიტომ ნასესხობამ ენა გაამდიდრა."},
+ {w:"სეივი",ask:"ეს ნასესხობა გამართლებულია?",o:["კი","არა"],a:"არა",e:"გაუმართლებელია: ქართულს უკვე აქვს გასაგები შესატყვისი — შენახვა."}
+];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+const foot=app.querySelector('footer').outerHTML;
+let qs=[],n=0,score=0;
+function build(){
+ qs=shuf(pairs).map(([w,a])=>{const wrong=shuf(pairs.filter(p=>p[1]!==a)).slice(0,2).map(p=>p[1]);return{w,ask:"როგორ ვთქვათ ქართულად?",o:shuf([a,...wrong]),a,e:`„${w}“ ჟარგონია. სალიტერატურო ქართულში ვამბობთ: „${a}“.`}});
+ qs.splice(3,0,extra[0]);qs.push(extra[1]);n=0;score=0;show();
+}
+function show(){
+ const q=qs[n];
+ app.innerHTML=`<div class="meta"><span>კითხვა ${n+1} / ${qs.length}</span><span>ქულა: ${score}</span></div>
+ <div class="bar"><i style="width:${n/qs.length*100}%"></i></div>
+ <div class="q"><p class="ask">${q.ask}</p><p class="word">${q.w}</p>
+ <div class="opts">${q.o.map(o=>`<button class="opt">${o}</button>`).join('')}</div>
+ <p class="exp">${q.e}</p>
+ <button class="go next">${n+1<qs.length?'შემდეგი':'შედეგი'}</button></div>`+foot;
+ const btns=[...app.querySelectorAll('.opt')];
+ btns.forEach(b=>b.onclick=()=>{
+  if(app.querySelector('.opt.ok'))return;
+  const right=b.textContent===q.a;if(right)score++;
+  btns.forEach(x=>{if(x.textContent===q.a)x.classList.add('ok')});
+  if(!right)b.classList.add('no');
+  app.querySelector('.exp').classList.add('on');
+  const nx=app.querySelector('.next');nx.style.display='inline-block';nx.focus();
+  app.querySelector('.meta span:last-child').textContent='ქულა: '+score;
+ });
+ app.querySelector('.next').onclick=()=>{n++;n<qs.length?show():result()};
+}
+function result(){
+ const msg=score>=9?'შესანიშნავია!':score>=6?'კარგი შედეგია!':'სცადე თავიდან!';
+ app.innerHTML=`<div class="res"><h2>${msg}</h2><div class="score">${score} / ${qs.length}</div>
+ <table>${pairs.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+ <p class="rule">წესი: თუ ქართული სიტყვა არსებობს და გასაგებია, გამოიყენე ის. ნასესხობა გამართლებულია მაშინ, როცა ახალ ცნებას ქართულში სახელი არ აქვს (სერვერი, ბრაუზერი, ჰაკერი).</p>
+ <button class="go" id="again">თავიდან დაწყება</button></div>`+foot;
+ document.getElementById('again').onclick=build;
+}
+document.getElementById('start').onclick=build;
+}
+</script>
+</body>
+</html>
